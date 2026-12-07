@@ -762,7 +762,7 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_FILES_PER_ITEM = 5;
 const MILEAGE_RATE = 0.50;       // CAD per km, no tax
 // Form build version — BUMP THIS whenever the form changes (e.g., GL dropdowns). Format: v[Date]-[Time].
-const APP_VERSION = "v20260828-1430-AIon";
+const APP_VERSION = "v20260828-1600-AIon";
 
 /* ============================================================
    AI RECEIPT SCANNING (optional pilot) — Cloudflare Worker + Gemini
@@ -1694,7 +1694,7 @@ function addApSummaryPage(doc, data){
   const glMap=new Map(), taxMap=new Map();
   rows.forEach(r=>{
     const cur=r.currency==="USD"?"USD":"CAD";
-    const glKey=glDisplay(r,header.locCode)+"|"+cur;
+    const glKey=glDisplay(r,header.locCode)+"|"+cur+"|"+(r.glLabel||"");
     glMap.set(glKey,(glMap.get(glKey)||0)+r.amount);
     if(r.tax>0){ const pKey=(r.province||"—")+"|"+cur; taxMap.set(pKey,(taxMap.get(pKey)||0)+r.tax); }
   });
@@ -1703,11 +1703,11 @@ function addApSummaryPage(doc, data){
   let y=78; doc.setTextColor(_txt[0],_txt[1],_txt[2]); doc.setFont("helvetica","bold"); doc.setFontSize(11);
   doc.text("1. Expense claim by GL account (pre-tax)",M,y); y+=6;
   doc.autoTable({
-    startY:y, margin:{left:M,right:M}, tableWidth:320,
-    head:[["GL account","Cur","Pre-Tax Amount"]],
-    body:[...glMap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>{ const [gl,cur]=k.split("|"); return [gl,cur,"$"+v.toFixed(2)]; }),
+    startY:y, margin:{left:M,right:M}, tableWidth:430,
+    head:[["GL account","Description","Cur","Pre-Tax Amount"]],
+    body:[...glMap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>{ const [gl,cur,label]=k.split("|"); return [gl,label||"—",cur,"$"+v.toFixed(2)]; }),
     styles:{fontSize:9,cellPadding:4}, headStyles:{fillColor:_head,textColor:255},
-    columnStyles:{1:{cellWidth:40,halign:"center"},2:{halign:"right"}}, theme:"grid",
+    columnStyles:{2:{cellWidth:40,halign:"center"},3:{halign:"right"}}, theme:"grid",
   });
 
   y=doc.lastAutoTable.finalY+18; doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(_txt[0],_txt[1],_txt[2]);
